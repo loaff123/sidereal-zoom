@@ -1,5 +1,7 @@
 # Sidereal Zoom
 
+[Open the exposure planner · 在线体验](https://loaff123.github.io/sidereal-zoom/)
+
 At 12 mm and four seconds, a simulated star near the corner travels over two pixels. Zoom to 18 mm on the same tripod and the **whole frame** stays below two pixels. Field of view changes too, from about 113° to 90° horizontally.
 
 Sidereal Zoom helps night photographers decide between shortening an exposure, changing framing and cropping the result. Give it a zoom range, camera geometry, sky direction and a motion target. It finds a conservative shutter limit across a continuous rectangle and inverts that calculation to find a usable focal interval. A centre-only calculation misses the stretching of a wide rectilinear projection. Even four corners can miss a peak on an offset crop.
