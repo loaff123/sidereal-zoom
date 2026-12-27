@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sidereal Zoom · Tripod exposure planner</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="brand">
+          <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">
+            <g transform="rotate(-35 22 22)" fill="none" stroke="#91ead5" stroke-width="1.8">
+              <ellipse cx="22" cy="22" rx="23" ry="10" />
+              <ellipse cx="22" cy="22" rx="17" ry="6" />
+            </g>
+            <path fill="#fff2c7" d="M31 0l1.8 7L40 9l-7.2 1.8L31 18l-2-7.2L22 9l7-2z" /></svg
+          >Sidereal Zoom
+        </div>
+        <div class="tools">
+          <button id="lang">简中</button><button id="load" data-t="Import|导入"></button
+          ><input id="file" type="file" accept=".json" hidden /><button id="save" class="mint">
+            <span aria-hidden="true">↓</span><span data-t="Save report|保存报告"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row heading">
+        <div>
+          <p class="cap" data-t="Night photography  /  Fixed tripod|星空摄影  /  固定三脚架"></p>
+          <h1 data-t="Star motion across the frame|星点在画面中的移动"></h1>
+        </div>
+        <div class="tools">
+          <label class="sr" for="scene" data-t="Example setup|示例设置"></label
+          ><select id="scene"></select
+          ><button id="reset" data-t="Reset|重置"></button>
+        </div>
+      </div>
+      <p id="story"></p>
+      <p id="error" role="alert" hidden></p>
+      <div class="stats" role="status">
+        <div>
+          <span data-t="Motion bound|位移路程上界"></span><strong id="trail"></strong
+          ><small id="verdict"></small>
+        </div>
+        <div>
+          <span data-t="Whole crop shutter limit|整个选区的曝光时限"></span><strong id="limit"></strong
+          ><small id="center"></small>
+        </div>
+        <div>
+          <span data-t="Focal lengths within target|满足目标的焦距"></span><strong id="range"></strong
+          ><small id="window"></small>
+        </div>
+      </div>
+      <div class="board">
+        <div class="visual">
+          <section class="mapPanel">
+            <div class="row">
+              <h2 data-t="Motion field|运动分布"></h2>
+              <div class="tools">
+                <button id="restrict" aria-pressed="false" data-t="Fit crop|放大选区"></button
+                ><button id="png" data-t="Save PNG|保存 PNG"></button>
+              </div>
+            </div>
+            <div class="legend">
+              <span class="key" data-t="Less motion|较慢"></span><i></i><span id="scale"></span
+              ><span data-t="◇ Peak|◇ 峰值"></span>
+            </div>
+            <div class="plot">
+              <canvas
+                id="map"
+                tabindex="0"
+                role="img"
+                aria-describedby="hint readout"
+                data-a="Motion field. Arrow keys move probe.|运动分布。方向键移动探针。"
+              ></canvas>
+            </div>
+            <div class="row under">
+              <span
+                id="hint"
+                data-t="Colour = local speed × exposure, scaled per view. Streaks enlarged. Tap or use arrows to sample.|颜色为局部速度乘以曝光时间，按视图缩放。短线经放大。点击或用方向键取样。"
+              ></span
+              ><button class="link" id="peak" data-t="Inspect peak|查看峰值"></button>
+            </div>
+            <p id="readout" aria-live="polite"></p>
+            <div class="try"><span id="span"></span><button id="shorter"></button></div>
+          </section>
+          <section class="zoomPanel">
+            <div class="row">
+              <h2 data-t="Shutter limit by focal length|不同焦距的曝光时限"></h2>
+              <button class="mint" id="best"></button>
+            </div>
+            <p id="zoomHint"></p>
+            <canvas
+              id="curve"
+              role="img"
+              data-a="Shutter curve. Use the focal length control to change position.|曝光时限曲线。用焦距控件移动。"
+            ></canvas>
+            <p id="zoomInfo"></p>
+          </section>
+        </div>
+        <div class="controls">
+          <section>
+            <div class="row">
+              <h2 data-t="Shot setup|拍摄设置"></h2>
+              <span id="edited"></span>
+            </div>
+            <div id="sliders"></div>
+            <details id="lens">
+              <summary data-t="Sensor &amp; zoom range|传感器与焦距范围"></summary>
+              <div class="grid" id="specs"></div>
+              <p
+                data-t="Square pixels. Enter the actual focal length. For a prime lens set both ends equal.|像素为正方形。填写实际焦距。定焦镜头可将两端设为相同数值。"
+              ></p>
+            </details>
+            <details id="crop">
+              <summary data-t="Crop rectangle|裁切区域"></summary>
+              <div class="grid" id="edges"></div>
+              <div class="tools cropTools">
+                <button id="full" data-t="Full frame|整个画面"></button
+                ><button id="half" data-t="Middle half|中间一半"></button>
+              </div>
+              <p
+                data-t="Positions are percentages from the left and top edges. Each span must be at least 1%.|位置为距左边或上边的百分比。宽高均不得低于 1%。"
+              ></p>
+            </details>
+            <button id="apply" data-t="Apply settings|应用设置"></button>
+            <p id="feedback" role="alert"></p>
+          </section>
+          <section class="ray">
+            <p class="cap" data-t="Independent of the plotted grid|不依赖图上网格"></p>
+            <h2 data-t="One track inside the crop|选区内的一条轨迹"></h2>
+            <canvas
+              id="trace"
+              role="img"
+              data-a="Magnified projection of one simulated star|单个模拟星点的放大投影"
+            ></canvas>
+            <p id="check"></p>
+            <button id="csv" data-t="↓ Track coordinates · CSV|↓ 轨迹坐标 · CSV"></button>
+          </section>
+        </div>
+      </div>
+      <section class="help">
+        <h2 data-t="Reading the result|如何解读"></h2>
+        <div class="notes">
+          <div>
+            <h3 data-t="Point the camera|相机朝向"></h3>
+            <p
+              data-t="Use the declination of the optical axis. For a straight-up shot, enter your latitude. Measure the angle to celestial north clockwise from the top of the picture. For a camera aimed at a celestial pole the angle does not matter.|输入光轴的赤纬。朝天顶拍摄时可用所在地纬度。天北方向角从画面正上方向北天极顺时针量取。对准天极时该角度无影响。"
+            ></p>
+          </div>
+          <div>
+            <h3 data-t="Read the bounds|理解上下界"></h3>
+            <p
+              data-t="The upper bound covers motion during the time a ray is in the crop. A simulated track gives a lower bound from the distance between its endpoints. If the target lies between them, the test is inconclusive. Values are rounded for display.|上界限制星点留在选区内时的运动路程。模拟轨迹两端的直线距离给出下界。如果目标夹在两者之间，结果不确定。显示数值经过舍入。"
+            ></p>
+          </div>
+          <div>
+            <h3 data-t="Check in the field|现场验证"></h3>
+            <p
+              data-t="Ideal rectilinear lens, uniform Earth rotation, no tracker. The model omits distortion, seeing, diffraction, focus and vibration. Spans are measured between opposite edge midpoints. Shutter suggestions use nominal times. The threshold measures motion in native pixels. Take a test shot before relying on a setting.|模型假设理想直线投影镜头、地球匀速自转且无跟踪器。未计镜头畸变、视宁度、衍射、对焦或振动。视角按相对两边中点量取。快门建议采用标称时间。目标以原生像素衡量，请现场试拍。"
+            ></p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap row">
+      <span
+        data-t="Local calculation · Simulated rays · No uploads|本地计算 · 模拟光线 · 不上传数据"
+      ></span
+      ><a href="./LICENSE" data-t="MIT licence|MIT 许可"></a>
+    </footer>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
